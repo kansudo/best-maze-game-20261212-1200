@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cartographer's Descent — a maze game</title>
+<meta name="description" content="Descend 64 hand-charted maze floors across 8 biomes. Find the brass key, dodge the guardians, ink the map as you walk, and reach the glowing EXIT gate.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="hud-title">
+      <span id="hud-game-name">The Cartographer's Descent</span>
+      <span id="hud-floor">Fern Hollow 1</span>
+    </div>
+    <div id="hud-stats">
+      <span class="stat" title="Time on this floor">⏱ <b id="stat-time">0:00.0</b></span>
+      <span class="stat" title="Steps taken">👣 <b id="stat-steps">0</b></span>
+      <span class="stat" title="Star gems">◆ <b id="stat-gems">0/0</b></span>
+      <span class="stat" title="Hearts">♥ <b id="stat-hearts">♥♥♥</b></span>
+      <span class="stat" id="stat-keys" title="Keys in hand">⚷ <b>—</b></span>
+      <span class="stat" id="stat-explored" title="Map charted">🗺 <b>0%</b></span>
+    </div>
+    <div id="hud-buttons">
+      <button id="btn-mute" title="Sound on/off (M)">🔊</button>
+      <button id="btn-pause" title="Pause (P)">⏸</button>
+      <button id="btn-restart" title="Restart floor (R)">↻</button>
+      <button id="btn-menu" title="Back to title">☰ Menu</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="board-wrap">
+      <canvas id="board" width="880" height="660"></canvas>
+      <div id="objective" role="status"></div>
+      <div id="toast" role="status"></div>
+
+      <section id="title-screen" class="overlay">
+        <h1>The Cartographer's<br>Descent</h1>
+        <p id="title-quest">🗺 Walk the maze. <b>Find the brass key ⚷</b>, then reach the
+          <b class="gold">glowing EXIT gate</b> — your map inks itself in as you go.</p>
+        <p id="title-controls">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> to walk ·
+          <b>click</b> a corridor to walk there · <kbd>Shift</kbd> sprint · <kbd>1</kbd>–<kbd>4</kbd> use tools
+        </p>
+        <button id="btn-start">▶ &nbsp;Start the descent</button>
+        <div class="picker-row">
+          <span class="picker-label">Mode</span>
+          <div id="mode-picker" class="picker"></div>
+        </div>
+        <div class="picker-row">
+          <span class="picker-label">Difficulty</span>
+          <div id="difficulty-picker" class="picker"></div>
+        </div>
+        <div id="seed-row">
+          <label for="seed-input">Seed</label>
+          <input id="seed-input" type="text" size="16" placeholder="e.g. quartz-7319" autocomplete="off">
+          <button id="btn-seed-play">Play this seed</button>
+          <button id="btn-seed-copy">Copy share link</button>
+        </div>
+        <details id="level-select">
+          <summary>Campaign floors — 64 floors, 8 biomes (click to jump in)</summary>
+          <div id="level-grid"></div>
+        </details>
+        <div id="legend"></div>
+        <p id="title-best"></p>
+      </section>
+
+      <section id="win-screen" class="overlay hidden">
+        <h2 id="win-heading">Floor charted!</h2>
+        <div id="win-medal">🥇</div>
+        <table id="win-stats"></table>
+        <div class="overlay-buttons">
+          <button id="btn-next">Next floor ▶</button>
+          <button id="btn-replay">Replay floor</button>
+          <button id="btn-win-menu">Menu</button>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="overlay hidden">
+        <h2>Paused</h2>
+        <p>The ink is drying. Take a breath.</p>
+        <div class="overlay-buttons">
+          <button id="btn-resume">Resume ▶</button>
+          <button id="btn-pause-restart">Restart floor</button>
+          <button id="btn-pause-menu">Menu</button>
+        </div>
+      </section>
+
+      <section id="over-screen" class="overlay hidden">
+        <h2 id="over-heading">The map goes dark…</h2>
+        <p id="over-text"></p>
+        <div class="overlay-buttons">
+          <button id="btn-retry">Try again ▶</button>
+          <button id="btn-over-menu">Menu</button>
+        </div>
+      </section>
+    </div>
+
+    <aside id="side">
+      <canvas id="minimap" width="336" height="392"></canvas>
+      <div id="inventory"></div>
+      <div id="charms"></div>
+      <div id="help">
+        <h3>How to play</h3>
+        <ul>
+          <li><b>Walk</b> WASD / arrows, or click a corridor</li>
+          <li><b>Sprint</b> Shift (watch your breath)</li>
+          <li><b>Tools</b> 1 shield · 2 bomb · 3 freeze · 4 scroll</li>
+          <li><b>Pause</b> P · <b>Restart</b> R · <b>Mute</b> M</li>
+          <li>Dead ends hide gems and keys — wrong turns pay</li>
+          <li>Guardians cost a heart; a shield blocks one hit</li>
+        </ul>
+      </div>
+      <div id="stamina-wrap"><span>Breath</span><div id="stamina"><div id="stamina-fill"></div></div></div>
+    </aside>
+  </main>
+  <footer id="foot">64 floors · 8 biomes · 13 guardian kinds · 14 tools &amp; treasures · 6 hazards · 4 modes — every floor generated from its seed, playable offline.</footer>
+</div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>

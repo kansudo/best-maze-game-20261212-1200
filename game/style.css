@@ -1,0 +1,188 @@
+/* The Cartographer's Descent — ink, parchment, and brass.
+   Deep indigo night around a lit chart table; Georgia for the cartographer's
+   hand, system sans for the instruments. The one loud thing is gold: keys,
+   the gate, and anything the player must find. */
+
+:root {
+  --ink: #17142e;
+  --ink-2: #221d42;
+  --panel: #2a2450;
+  --parchment: #f4e3bb;
+  --parchment-dim: #d9c491;
+  --gold: #ffd166;
+  --gold-deep: #f5b942;
+  --ember: #e4572e;
+  --text: #f2ecdc;
+  --muted: #b9b2d9;
+  --line: #453d78;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1100px 620px at 18% -10%, #322a63 0%, transparent 60%),
+    radial-gradient(900px 560px at 105% 110%, #3d2450 0%, transparent 55%),
+    var(--ink);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+#app { max-width: 1280px; margin: 0 auto; padding: 10px 14px 6px; }
+
+/* --- HUD ----------------------------------------------------------------- */
+#hud {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 8px 16px; margin-bottom: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+#hud-title { display: flex; flex-direction: column; line-height: 1.15; }
+#hud-game-name { font-family: Georgia, "Times New Roman", serif; font-size: 19px; letter-spacing: 0.02em; color: var(--parchment); }
+#hud-floor { font-size: 12.5px; color: var(--muted); }
+#hud-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-left: auto; }
+.stat { font-size: 15px; color: var(--muted); white-space: nowrap; }
+.stat b { color: var(--text); font-variant-numeric: tabular-nums; }
+#stat-hearts b { color: #ff8fa3; letter-spacing: 2px; }
+#hud-buttons { display: flex; gap: 6px; }
+#hud-buttons button, .overlay-buttons button, #seed-row button {
+  background: var(--ink-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 9px;
+  padding: 6px 11px; font-size: 14px; cursor: pointer;
+}
+#hud-buttons button:hover, .overlay-buttons button:hover, #seed-row button:hover {
+  border-color: var(--gold); color: var(--gold);
+}
+
+/* --- Stage --------------------------------------------------------------- */
+#stage { display: flex; gap: 12px; align-items: flex-start; }
+#board-wrap { position: relative; flex: 0 0 auto; }
+#board {
+  display: block; width: 880px; height: 660px; max-width: 100%;
+  border-radius: 14px; border: 2px solid var(--line);
+  background: #141126; box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+  touch-action: none; cursor: crosshair;
+}
+#objective {
+  position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+  background: rgba(23, 20, 46, 0.88); border: 1px solid var(--gold-deep);
+  color: var(--parchment); border-radius: 999px; padding: 6px 18px;
+  font-family: Georgia, serif; font-size: 17px; white-space: nowrap;
+  pointer-events: none; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+#objective b { color: var(--gold); }
+#toast {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  background: rgba(23, 20, 46, 0.92); border: 1px solid var(--line);
+  color: var(--text); border-radius: 10px; padding: 8px 16px; font-size: 15px;
+  opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+
+/* --- Side panel ---------------------------------------------------------- */
+#side { flex: 1 1 auto; min-width: 300px; display: flex; flex-direction: column; gap: 8px; }
+#minimap { width: auto; height: 330px; align-self: center; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+#inventory, #charms, #help, #stamina-wrap {
+  background: linear-gradient(180deg, var(--panel), var(--ink-2));
+  border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
+}
+#inventory { display: flex; gap: 8px; flex-wrap: wrap; min-height: 52px; align-items: center; }
+.tool {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  padding: 5px 10px; min-width: 64px; cursor: pointer; color: var(--text);
+  font-family: inherit;
+}
+.tool .glyph { font-size: 20px; line-height: 1; }
+.tool .tool-name { font-size: 10.5px; color: var(--muted); }
+.tool .tool-key { font-size: 10px; color: var(--gold); }
+.tool.empty { opacity: 0.38; cursor: default; }
+.tool:not(.empty):hover { border-color: var(--gold); }
+#charms { font-size: 13px; color: var(--muted); min-height: 36px; }
+#charms b { color: var(--parchment); }
+#help h3 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 15px; color: var(--parchment); }
+#help ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.42; }
+#help b { color: var(--text); }
+#stamina-wrap { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+#stamina { flex: 1; height: 10px; background: var(--ink); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+#stamina-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #7fc46a, #b8e986); transition: width 0.1s linear; }
+
+/* --- Overlays ------------------------------------------------------------ */
+.overlay {
+  position: absolute; inset: 0; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(23, 20, 46, 0.94), rgba(23, 20, 46, 0.97));
+  display: flex; flex-direction: column; align-items: center;
+  padding: 18px 34px; overflow-y: auto; text-align: center; z-index: 5;
+}
+.overlay.hidden { display: none; }
+.overlay h1 {
+  font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+  font-size: 46px; line-height: 1.04; margin: 2px 0 10px; color: var(--parchment);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 0 42px rgba(245, 185, 66, 0.25);
+}
+.overlay h2 { font-family: Georgia, serif; font-size: 38px; margin: 30px 0 8px; color: var(--parchment); }
+#title-quest { font-size: 18px; line-height: 1.45; margin: 0 0 8px; max-width: 640px; }
+#title-quest .gold { color: var(--gold); }
+#title-controls { font-size: 15px; color: var(--muted); margin: 0 0 16px; }
+kbd {
+  background: var(--ink-2); border: 1px solid var(--line); border-bottom-width: 3px;
+  border-radius: 6px; padding: 1px 7px; font-family: inherit; font-size: 13.5px; color: var(--text);
+}
+#btn-start {
+  font-family: Georgia, serif; font-size: 24px; font-weight: 700;
+  background: linear-gradient(180deg, #ffe9a3, var(--gold-deep));
+  color: #3a2a10; border: 2px solid #7a5518; border-radius: 14px;
+  padding: 13px 42px; cursor: pointer;
+  box-shadow: 0 8px 28px rgba(245, 185, 66, 0.35);
+}
+#btn-start:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.picker-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.picker-label { font-family: Georgia, serif; color: var(--parchment-dim); font-size: 15px; width: 82px; text-align: right; }
+.picker { display: flex; gap: 7px; flex-wrap: wrap; }
+.picker button {
+  background: var(--ink-2); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 10px; padding: 7px 14px; font-size: 14.5px; cursor: pointer; font-family: inherit;
+}
+.picker button small { display: block; font-size: 11px; opacity: 0.8; }
+.picker button.selected { background: var(--parchment); color: #3a2a10; border-color: var(--gold-deep); font-weight: 700; }
+#seed-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; justify-content: center; font-size: 14px; color: var(--muted); }
+#seed-input {
+  background: var(--ink); color: var(--text); border: 1px solid var(--line);
+  border-radius: 9px; padding: 7px 11px; font-size: 14.5px; font-family: ui-monospace, monospace;
+}
+#level-select { margin-top: 12px; width: 100%; max-width: 700px; }
+#level-select summary { cursor: pointer; color: var(--parchment-dim); font-family: Georgia, serif; font-size: 15.5px; }
+#level-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 10px; }
+#level-grid button {
+  background: var(--ink-2); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 2px; font-size: 13px; cursor: pointer; font-family: inherit;
+}
+#level-grid button:hover { border-color: var(--gold); color: var(--gold); }
+#level-grid button .medal { display: block; font-size: 11px; min-height: 13px; }
+#legend {
+  display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;
+  margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 760px; line-height: 1.7;
+}
+#legend b { color: var(--parchment-dim); font-family: Georgia, serif; }
+#title-best { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
+#win-medal { font-size: 74px; line-height: 1.1; }
+#win-stats { border-collapse: collapse; margin: 10px 0 20px; font-size: 17px; }
+#win-stats td { padding: 5px 18px; text-align: left; color: var(--muted); }
+#win-stats td:last-child { text-align: right; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.overlay-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.overlay-buttons button { font-size: 17px; padding: 10px 22px; border-radius: 12px; }
+#btn-next, #btn-resume, #btn-retry {
+  background: linear-gradient(180deg, #ffe9a3, var(--gold-deep));
+  color: #3a2a10; border-color: #7a5518; font-weight: 700; font-family: Georgia, serif;
+}
+#over-text { font-size: 17px; color: var(--muted); max-width: 520px; line-height: 1.5; }
+#foot { text-align: center; color: var(--muted); font-size: 12.5px; padding: 8px 0 4px; }
+
+@media (max-width: 900px) {
+  #stage { flex-direction: column; }
+  #board { width: 100%; height: auto; }
+  .overlay h1 { font-size: 38px; }
+}
